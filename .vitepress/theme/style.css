@@ -1,0 +1,13 @@
+:root {
+    --vp-sidebar-width: 360px;
+    --vp-layout-max-width: 100%;
+    --vp-content-max-width: 100%;
+}
+
+.VPDoc.has-aside .content-container {
+    max-width: 90% !important;
+}
+
+.VPDoc .container {
+    max-width: 90% !important;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "lob-garden",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "@catppuccin/vitepress": "^0.1.4"
+  }
+}
