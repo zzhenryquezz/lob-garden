@@ -1,5 +1,7 @@
 # Lob garden
 
+[live](https://lord-of-bytes.com)
+
 This project is a digital garden built with VitePress. It serves as a personal knowledge base and a place to share ideas, notes, and insights.
 
 ## How it works
