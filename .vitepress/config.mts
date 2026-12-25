@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitepress'
 import { generateSidebar } from './sidebar.mts'
-import env from './env'
+import env from '../env'
 import path from 'node:path'
+import fs from 'node:fs'
 import taskLists from 'markdown-it-task-lists'
 import { createRequire } from 'node:module'
 
@@ -47,5 +48,12 @@ export default defineConfig({
         if (pageData.frontmatter.prev === undefined) {
             pageData.frontmatter.prev = false
         }
+    },
+    async buildEnd() {
+        const filename = path.resolve(import.meta.dirname, 'dist/CNAME')
+        const content = env.DOMAIN
+
+        await fs.promises.writeFile(filename, content)
+
     }
 })

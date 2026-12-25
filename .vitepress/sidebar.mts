@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { DefaultTheme } from 'vitepress'
-import env from './env'
+import env from '../env'
 
 const docsDir = env.WORKSPACE_DIRECTORY
 
