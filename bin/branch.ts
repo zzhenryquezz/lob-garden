@@ -69,7 +69,7 @@ async function exists(path: string) {
 async function createState(message?: string): Promise<State> {
     const repositoryRoot = resolve(import.meta.dirname, '..')
     const branchName = 'gh-pages'
-    const vitepressOutputPath = join('docs', '.vitepress', 'dist')
+    const vitepressOutputPath = resolve(import.meta.dirname, '../.vitepress', 'dist')
     const temporaryDirectory = await mkdtemp(join(tmpdir(), `${basename(repositoryRoot)}-${branchName}-`))
 
     const commitMessage = message || await createCommitMessage(repositoryRoot)
