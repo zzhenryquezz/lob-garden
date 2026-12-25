@@ -21,22 +21,11 @@
         "erasableSyntaxOnly": true,
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true,
-        "strictPropertyInitialization": false,
-        "baseUrl": ".",
-        "paths": {
-            "#client/*": [
-                "src/client/*"
-            ],
-            "#server/*": [
-                "src/server/*"
-            ],
-            "#shared/*": [
-                "src/shared/*"
-            ]
-        }
+        "strictPropertyInitialization": false
     },
     "include": [
-        ".vitepress/**/*"
+        ".vitepress/**/*.vue",
+        ".vitepress/**/*.ts"
     ],
     "exclude": [
         "node_modules"

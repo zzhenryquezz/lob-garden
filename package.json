@@ -18,6 +18,9 @@
     "vitepress": "^1.6.4"
   },
   "dependencies": {
-    "@catppuccin/vitepress": "^0.1.4"
+    "@catppuccin/vitepress": "^0.1.4",
+    "dotenv": "^18.0.10",
+    "markdown-it-task-lists": "^2.1.1",
+    "valibot": "^1.6.0"
   }
 }

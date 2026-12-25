@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { DefaultTheme } from 'vitepress'
+import env from './env'
 
-const directory = process.env.FILES_DIR
-const docsDir = directory
+const docsDir = env.WORKSPACE_DIRECTORY
 
 const exclude = [
     "node_modules",

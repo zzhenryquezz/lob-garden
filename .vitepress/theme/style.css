@@ -11,3 +11,17 @@
 .VPDoc .container {
     max-width: 90% !important;
 }
+
+ul.contains-task-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.task-list-item ul {
+    padding-left: 2.5rem;
+    border-left: 1px solid var(--vp-c-divider);
+}
+
+.task-list-item-checkbox {
+    accent-color: var(--vp-c-brand-1);
+}
