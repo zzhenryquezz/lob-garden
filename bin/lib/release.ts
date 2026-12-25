@@ -1,13 +1,8 @@
-import { execFile as execFileCallback } from 'node:child_process'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
-import fs from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
-import { promisify } from 'node:util'
-import pkg from '../package.json' with { type: 'json' }
-import { program } from 'commander'
-
-const execFile = promisify(execFileCallback)
+import { basename, join } from 'node:path'
+import pkg from '../../package.json' with { type: 'json' }
+import { operation, run, tryCatch, exists, basePath } from './utils.ts'
 
 interface State {
     branchName: string
@@ -19,47 +14,8 @@ interface State {
     branchWorktreeCreated: boolean
 }
 
-async function tryCatch<T>(action: () => Promise<T>): Promise<[Error | null, T | null]> {
-    try {
-        return [null, await action()]
-    } catch (error) {
-        return [
-            error instanceof Error ? error : new Error(String(error)),
-            null,
-        ]
-    }
-}
-
-async function operation<T>(label: string, action: () => Promise<T>): Promise<T> {
-    console.info(`[runner] ${label}`)
-
-    const [error, result] = await tryCatch(action)
-
-    if (error) {
-        throw new Error(`${label} failed.`, { cause: error })
-    }
-
-    return result as T
-}
-
-async function run(command: string, args: string[], cwd: string) {
-    return operation(`Running ${command} ${args.join(' ')} in ${cwd}`, () => execFile(command, args, {
-        cwd,
-        env: {
-            ...process.env,
-            INIT_CWD: cwd,
-        },
-    }))
-}
-
-async function exists(path: string) {
-    return fs.promises.stat(path)
-        .then(() => true)
-        .catch(() => false)
-}
-
 async function createState(message?: string): Promise<State> {
-    const repositoryRoot = resolve(import.meta.dirname, '..')
+    const repositoryRoot = basePath()
     const distDirectory = join(repositoryRoot, '.vitepress', 'dist')
 
     if (!await exists(distDirectory)) {
@@ -144,8 +100,12 @@ async function createRelease(state: State) {
     await commitBranch(state)
 }
 
-async function release(message?: string) {
-    const state = await createState(message)
+interface ReleaseOptions {
+    message?: string
+}
+
+export async function release(options: ReleaseOptions = {}) {
+    const state = await createState(options?.message)
 
     const [error] = await tryCatch(() => createRelease(state))
     const [cleanupError] = await tryCatch(() => cleanup(state))
@@ -158,10 +118,3 @@ async function release(message?: string) {
         throw error || cleanupError
     }
 }
-
-program
-    .description('Publish an existing VitePress dist directory to the local gh-pages branch.')
-    .option('-m, --message <message>', 'Commit message for the gh-pages branch')
-    .action((options) => release(options.message))
-
-program.parse()
