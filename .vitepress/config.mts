@@ -3,6 +3,9 @@ import { generateSidebar } from './sidebar.mts'
 import env from './env'
 import path from 'node:path'
 import taskLists from 'markdown-it-task-lists'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -21,6 +24,14 @@ export default defineConfig({
         },
         config: (md) => {
             md.use(taskLists, { enabled: true, label: true })
+        }
+    },
+    vite: {
+        resolve: {
+            alias: {
+                'vue/server-renderer': require.resolve('vue/server-renderer'),
+                vue: require.resolve('vue')
+            }
         }
     },
     transformPageData(pageData) {

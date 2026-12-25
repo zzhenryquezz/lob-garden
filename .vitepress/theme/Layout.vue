@@ -5,8 +5,6 @@ import DefaultTheme from 'vitepress/theme'
 const { Layout } = DefaultTheme
 
 const { frontmatter } = useData()
-
-console.log('Frontmatter:', frontmatter.value)
 </script>
 
 <template>

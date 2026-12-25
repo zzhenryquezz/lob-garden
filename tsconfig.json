@@ -25,7 +25,8 @@
     },
     "include": [
         ".vitepress/**/*.vue",
-        ".vitepress/**/*.ts"
+        ".vitepress/**/*.ts",
+        "bin/**/*.ts"
     ],
     "exclude": [
         "node_modules"
