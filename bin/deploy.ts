@@ -4,8 +4,11 @@ import { release } from './lib/release.ts'
 
 program
     .description('release the site to the gh-pages branch')
-    .action(async () => {
-        await release()
+    .option('--skip-release', 'Skip the release step')
+    .action(async (options) => {
+        if (!options.skipRelease) {
+            await release()
+        }
 
         await runGit('push origin gh-pages', { cwd: basePath() })
     })
