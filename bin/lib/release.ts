@@ -75,7 +75,7 @@ async function createCommitMessage(repositoryDirectory: string) {
         repositoryDirectory,
     )).stdout.trim().slice(0, 7)
 
-    return `${version}-${shortHash}`
+    return `v${version}-${shortHash}`
 }
 
 async function commitBranch(state: State) {
