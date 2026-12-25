@@ -1,5 +1,5 @@
 import { execFile as execFileCallback } from 'node:child_process'
-import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { cp, mkdtemp, rm } from 'node:fs/promises'
 import fs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -12,19 +12,11 @@ const execFile = promisify(execFileCallback)
 interface State {
     branchName: string
     branchWorktree: string
+    distDirectory: string
     repositoryRoot: string
     temporaryDirectory: string
-    workingDirectory: string
-    artifactsDirectory: string
-    vitepressOutputPath: string
-
     commitMessage: string
     branchWorktreeCreated: boolean
-}
-
-interface ReleaseOptions {
-    state: State
-    message?: string
 }
 
 async function tryCatch<T>(action: () => Promise<T>): Promise<[Error | null, T | null]> {
@@ -68,26 +60,26 @@ async function exists(path: string) {
 
 async function createState(message?: string): Promise<State> {
     const repositoryRoot = resolve(import.meta.dirname, '..')
-    const branchName = 'gh-pages'
-    const vitepressOutputPath = resolve(import.meta.dirname, '../.vitepress', 'dist')
-    const temporaryDirectory = await mkdtemp(join(tmpdir(), `${basename(repositoryRoot)}-${branchName}-`))
+    const distDirectory = join(repositoryRoot, '.vitepress', 'dist')
 
+    if (!await exists(distDirectory)) {
+        throw new Error(`Could not find VitePress dist directory: ${distDirectory}`)
+    }
+
+    const branchName = 'gh-pages'
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), `${basename(repositoryRoot)}-${branchName}-`))
     const commitMessage = message || await createCommitMessage(repositoryRoot)
 
     return {
         branchName,
         branchWorktree: join(temporaryDirectory, 'branch'),
+        distDirectory,
         repositoryRoot,
         temporaryDirectory,
-        workingDirectory: join(temporaryDirectory, 'repository'),
-        artifactsDirectory: join(temporaryDirectory, 'artifacts'),
-        vitepressOutputPath,
-
-        branchWorktreeCreated: false,
         commitMessage,
+        branchWorktreeCreated: false,
     }
 }
-
 
 async function prepareBranch(state: State) {
     await run('git', ['worktree', 'add', '--detach', state.branchWorktree], state.repositoryRoot)
@@ -112,21 +104,15 @@ async function prepareBranch(state: State) {
 }
 
 async function copySiteToBranch(state: State) {
-    await operation('Copying build artifacts to the branch', () => cp(
-        join(state.artifactsDirectory, 'dist'),
+    await operation('Copying dist artifacts to the branch', () => cp(
+        state.distDirectory,
         state.branchWorktree,
         { recursive: true },
     ))
 }
 
-async function commitBranch(state: State, message?: string) {
-    await run('git', ['add', '-f', '.'], state.branchWorktree)
-    await run('git', ['commit', '--allow-empty', '-m', state.commitMessage], state.branchWorktree)
-}
-
 async function createCommitMessage(repositoryDirectory: string) {
     const version = pkg.version || 'unknown'
-
     const shortHash = (await run(
         'git',
         ['rev-parse', '--short', 'HEAD'],
@@ -134,6 +120,11 @@ async function createCommitMessage(repositoryDirectory: string) {
     )).stdout.trim().slice(0, 7)
 
     return `${version}-${shortHash}`
+}
+
+async function commitBranch(state: State) {
+    await run('git', ['add', '-f', '.'], state.branchWorktree)
+    await run('git', ['commit', '--allow-empty', '-m', state.commitMessage], state.branchWorktree)
 }
 
 async function cleanup(state: State) {
@@ -147,50 +138,16 @@ async function cleanup(state: State) {
     }))
 }
 
-async function createRelease(options: ReleaseOptions) {
-    const {
-        state,
-        message,
-    } = options
-
-    await operation('Copying repository to a temporary directory', () => cp(
-        state.repositoryRoot,
-        state.workingDirectory,
-        {
-            recursive: true,
-            filter: (source) => !['node_modules', 'dist'].includes(basename(source)),
-        },
-    ))
-
-    await mkdir(state.artifactsDirectory)
-    await run('npm', ['i'], state.workingDirectory)
-    await run('npm', ['run', 'build'], state.workingDirectory)
-
-    const builtSite = join(state.workingDirectory, state.vitepressOutputPath)
-
-    if (!await exists(builtSite)) {
-        throw new Error(`Build completed without creating ${state.vitepressOutputPath}.`)
-    }
-
-    await operation('Saving build artifacts', () => cp(
-        builtSite,
-        join(state.artifactsDirectory, 'dist'),
-        { recursive: true },
-    ))
-
+async function createRelease(state: State) {
     await prepareBranch(state)
     await copySiteToBranch(state)
-    await commitBranch(state, message)
+    await commitBranch(state)
 }
 
 async function release(message?: string) {
-    const state = await createState()
+    const state = await createState(message)
 
-    const [error] = await tryCatch(() => createRelease({
-        state,
-        message,
-    }))
-
+    const [error] = await tryCatch(() => createRelease(state))
     const [cleanupError] = await tryCatch(() => cleanup(state))
 
     if (error && cleanupError) {
@@ -203,7 +160,7 @@ async function release(message?: string) {
 }
 
 program
-    .description('Build and commit VitePress artifacts to the local gh-pages branch.')
+    .description('Publish an existing VitePress dist directory to the local gh-pages branch.')
     .option('-m, --message <message>', 'Commit message for the gh-pages branch')
     .action((options) => release(options.message))
 
